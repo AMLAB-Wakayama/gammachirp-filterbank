@@ -3,6 +3,7 @@
 %	  IRINO,T
 %	　　Created: 12 Mar 1997
 %	  Modified: 17 Nov 2026 % modified for octave
+%	  Modified: 14 Dec 2026 %
 %
 %       function  [OrgPP,OrgUnit,ModPP, ModUnit]
 %			 = printi(SwSizeSet,SwPrint,SetCord),
@@ -96,7 +97,8 @@ ModPP 	=  get(gcf,'PaperPosition');
 str = [ 'PaperUnits = ' ModUnit '   ' str];
 
 if Prnt(1) == 'g',
-	disp('*** Print to Ghostview ***');
+	% disp('*** Print to Ghostview ***');
+  disp(['--- ' mfilename ' :  Print to Ghostview ---']);
 	disp(str);
 	FileName = [HomeDir '/tmp/tmp.ps'];
 	str = ['print ' FileName];
@@ -108,11 +110,13 @@ if Prnt(1) == 'g',
 	str = ['delete ' FileName];
 	eval(str);
 elseif Prnt(1) == 'p',
-	disp('*** Print to Printer ***');
+  %	disp('*** Print to Printer ***');
+  disp(['--- ' mfilename ' :  Print to Printer ---']);
 	disp(str);
 	print -dps
 elseif Prnt(1) == 'f',
-	disp('*** Print to File ***');
+ 	% disp('*** Print to File ***');
+  disp(['--- ' mfilename ' :  Print to File ---']);
 	disp(['Current directory: ' pwd]);
 	FileName = input('File Name : ','s');
 	strP = ['print ' FileName];
@@ -120,11 +124,11 @@ elseif Prnt(1) == 'f',
 	eval(strP);
 else
 	if SwSizeSet > 0,
-	disp(['*** No Printing & Just Setting ''PaperPosition''  # ' ...
-		 int2str(SwSizeSet) ' ***']);
+	% disp(['*** No Printing & Just Setting ''PaperPosition''  # ' int2str(SwSizeSet) ' ***']);
+  disp(['--- ' mfilename ' : No Printing & Just Setting ''PaperPosition''  # ' int2str(SwSizeSet) ' ---']);
 	else
-	disp(['*** No Printing & No Setting ''PaperPosition''  # ' ...
-		 int2str(SwSizeSet) ' ***']);
+	% disp(['*** No Printing & No Setting ''PaperPosition''  # ' int2str(SwSizeSet) ' ***']);
+	disp(['--- ' mfilename ' : No Printing & No Setting ''PaperPosition''  # ' int2str(SwSizeSet) ' ---']);
 	end;
 	disp(str);
 end;
