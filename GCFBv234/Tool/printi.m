@@ -3,25 +3,30 @@
 %	  IRINO,T
 %	　　Created: 12 Mar 1997
 %	  Modified: 17 Nov 2026 % modified for octave
-%	  Modified: 14 Dec 2026 %
+%	  Modified: 15 Dec 2026 % tidy up
 %
-%       function  [OrgPP,OrgUnit,ModPP, ModUnit]
-%			 = printi(SwSizeSet,SwPrint,SetCord),
-%	INPUT SwSizeSet :  -1) Back to initialization
-%			0) No setting
-%			1) 1 graph  in A4 paper [subplot(111)]
+%  function  [OrgPP,OrgUnit,ModPP, ModUnit] = printi(SwSizeSet,SwPrint,SetCord),
+%
+%	INPUT parameters
+%   * SwSizeSet :
+%      -1) Back to initialization
+%			  0) No setting
+%			  1) 1 graph  in A4 paper [subplot(111)]
 %                       2) 2 graphs in A4 paper [subplot(211)]
 %                       3) Paper #1 [2, 7, 18*Mag, 14.4*Mag];
 %                       4) Paper #2 [0.5, 4, 20, 19];
 %                       5) Paper #3 Landscape of #1 : [7, 2, 18*Mag, 14.4*Mag];
 %                       6) Paper #4 Landscape of #2 : [4, 0.5, 20, 19];
-%	      SwPrint:  0) Just setting (default)
-%			1) Query(GhostView/Printer) & Setting
-%	      SetCord:  if length==4 :  SetCordinate
-%					[left bottom width hight]
-%			if length==2 :  PageMaker PS Set [ 0 0 ]
-%			if length==1 :  Set Mag
-%				(valid only when SwSizeSet==3. default: 1)
+%
+%   * SwPrint:
+%       0) Just setting the size (default)
+%			  1) Query(GhostView/Printer) & Setting
+%
+%   * SetCord:
+%       if length==4 :  SetCordinate	[left bottom width hight]
+%			  if length==2 :  PageMaker PS Set [ 0 0 ]
+%			  if length==1 :  Set Mag
+%				   (valid only when SwSizeSet==3. default: 1)
 %
 function  [OrgPP, OrgUnit, ModPP, ModUnit] = printi(SwSizeSet,SwPrint,SetCord),
 
@@ -75,53 +80,50 @@ else
 	set(gcf,'PaperPosition',ModPP);
 end;
 
-
-Prnt = 'no';
 if length(ModPP) > 0
-str = sprintf('PaperPosition = [%4.1f  %4.1f  %4.1f  %4.1f]', ModPP);
+    StrSetting = sprintf('PaperPosition = [%4.1f  %4.1f  %4.1f  %4.1f]', ModPP);
 else
-PP = get(gcf,'PaperPosition');
-str = sprintf( ...
-  	'PaperPosition = No-Set. Current [%4.1f  %4.1f  %4.1f  %4.1f]', PP);
+    PP = get(gcf,'PaperPosition');
+    StrSetting = sprintf( 'PaperPosition = No-Set. Current [%4.1f  %4.1f  %4.1f  %4.1f]', PP);
 end;
 
+StrPrint = 'no';
 if SwPrint == 1, % Query
-fprintf([str '\n']);
-Prnt = ...
-input('Print Figure to [(p)rinter / (g)hostview / (f)ile / no (Ret) ] ','s');
-if length(Prnt) < 1, Prnt = 'no'; end;
+    fprintf([StrSetting '\n']);
+    StrPrint = input('Print Figure to [(p)rinter / (g)hostview / (f)ile / no (Ret) ] ','s');
+    if length(StrPrint) < 1, StrPrint = 'no'; end;
 end;
 
 ModUnit =  get(gcf,'PaperUnits');
 ModPP 	=  get(gcf,'PaperPosition');
-str = [ 'PaperUnits = ' ModUnit '   ' str];
+StrSetting = [ 'PaperUnits = ' ModUnit '   ' StrSetting];
 
-if Prnt(1) == 'g',
+if StrPrint(1) == 'g',
 	% disp('*** Print to Ghostview ***');
   disp(['--- ' mfilename ' :  Print to Ghostview ---']);
-	disp(str);
+	disp(StrSetting);
 	FileName = [HomeDir '/tmp/tmp.ps'];
-	str = ['print ' FileName];
-	eval(str);
-	if strcmp(computer,'HP700'), str = ['!remsh topos ghostview '  FileName];
-	else			str = ['!ghostview '  FileName];
+	StrCmnd = ['print ' FileName];
+	eval(StrCmnd);
+	if strcmp(computer,'HP700'), StrCmnd = ['!remsh topos ghostview '  FileName];
+	else			StrCmnd = ['!ghostview '  FileName];
 	end;
-	eval(str);
-	str = ['delete ' FileName];
-	eval(str);
-elseif Prnt(1) == 'p',
+	eval(StrCmnd);
+	StrCmnd = ['delete ' FileName];
+	eval(StrCmnd);
+elseif StrPrint(1) == 'p',
   %	disp('*** Print to Printer ***');
   disp(['--- ' mfilename ' :  Print to Printer ---']);
-	disp(str);
+	disp(StrSetting);
 	print -dps
-elseif Prnt(1) == 'f',
+elseif StrPrint(1) == 'f',
  	% disp('*** Print to File ***');
   disp(['--- ' mfilename ' :  Print to File ---']);
 	disp(['Current directory: ' pwd]);
 	FileName = input('File Name : ','s');
-	strP = ['print ' FileName];
-	disp(strP);
-	eval(strP);
+	StrCmnd = ['print ' FileName];
+	disp(StrCmnd);
+	eval(StrCmnd);
 else
 	if SwSizeSet > 0,
 	% disp(['*** No Printing & Just Setting ''PaperPosition''  # ' int2str(SwSizeSet) ' ***']);
@@ -130,7 +132,7 @@ else
 	% disp(['*** No Printing & No Setting ''PaperPosition''  # ' int2str(SwSizeSet) ' ***']);
 	disp(['--- ' mfilename ' : No Printing & No Setting ''PaperPosition''  # ' int2str(SwSizeSet) ' ---']);
 	end;
-	disp(str);
+	disp(StrSetting);
 end;
 
 %disp(['Modification Skelton: set(gcf, ''PaperUnit'' , ''centimeters'' )'])
